@@ -2281,6 +2281,49 @@ nav.fixed.bottom-0 button:hover {
         </a>
     </nav>
 
+    <!-- Order review page shown before final confirmation -->
+    <div id="order-review-modal" class="fixed inset-0 z-[100006] hidden overflow-y-auto bg-gradient-to-br from-violet-50 via-slate-50 to-indigo-100">
+      <header class="sticky top-0 z-10 border-b border-violet-200/70 bg-gradient-to-r from-violet-700 via-indigo-700 to-blue-700 px-4 py-4 text-white shadow-lg">
+        <div class="mx-auto flex max-w-3xl items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="mb-1 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold tracking-wide text-violet-100"><i class="fa-solid fa-bolt"></i> NHBF GADGET · ORDER REVIEW</p>
+            <h2 class="text-base font-extrabold leading-snug sm:text-lg">অর্ডার নিশ্চিত করার আগে যাচাই করুন</h2>
+          </div>
+          <button id="review-back-btn" type="button" class="shrink-0 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/25">ফিরে যান</button>
+        </div>
+      </header>
+      <main class="mx-auto max-w-3xl space-y-4 px-4 py-5 pb-32">
+        <section class="overflow-hidden rounded-2xl border border-violet-200 bg-white shadow-md shadow-violet-100/70">
+          <div class="flex items-center gap-3 border-b border-violet-100 bg-violet-50 px-4 py-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white shadow-sm"><i class="fa-solid fa-box-open"></i></span>
+            <div><h3 class="text-sm font-extrabold text-gray-900">পণ্যের সম্পূর্ণ বিবরণ</h3><p class="text-[10px] text-gray-500">নাম, বিবরণ, পরিমাণ ও পণ্যের মূল্য মিলিয়ে নিন</p></div>
+          </div>
+          <div id="order-review-products" class="space-y-3 p-3 sm:p-4"></div>
+        </section>
+        <section class="overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-md shadow-indigo-100/60">
+          <div class="flex items-center gap-3 border-b border-indigo-100 bg-indigo-50 px-4 py-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm"><i class="fa-solid fa-location-dot"></i></span>
+            <div><h3 class="text-sm font-extrabold text-gray-900">গ্রাহক ও ডেলিভারি তথ্য</h3><p class="text-[10px] text-gray-500">নাম, যোগাযোগ ও সম্পূর্ণ ঠিকানা যাচাই করুন</p></div>
+          </div>
+          <dl id="order-review-customer" class="grid gap-2 p-3 text-xs sm:grid-cols-2 sm:p-4"></dl>
+        </section>
+        <section class="overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-md shadow-emerald-100/60">
+          <div class="flex items-center gap-3 border-b border-emerald-100 bg-emerald-50 px-4 py-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm"><i class="fa-solid fa-receipt"></i></span>
+            <div><h3 class="text-sm font-extrabold text-gray-900">পেমেন্ট ও মোট</h3><p class="text-[10px] text-gray-500">ডেলিভারি চার্জসহ চূড়ান্ত মূল্য দেখুন</p></div>
+          </div>
+          <dl id="order-review-total" class="space-y-2 p-4 text-xs"></dl>
+        </section>
+        <p class="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-[11px] leading-relaxed text-amber-900 shadow-sm"><i class="fa-solid fa-circle-info mt-0.5 text-amber-600"></i><span>নাম, ফোন, ঠিকানা, পণ্য, পরিমাণ ও মোট মূল্য ভালোভাবে মিলিয়ে নিন। নিশ্চিত করার পর অর্ডারটি জমা হবে।</span></p>
+      </main>
+      <div class="fixed inset-x-0 bottom-0 border-t border-violet-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(76,29,149,0.12)] backdrop-blur-md">
+        <div class="mx-auto flex max-w-3xl gap-2.5">
+          <button id="review-edit-btn" type="button" class="flex-1 rounded-xl border border-gray-200 bg-white py-3 text-xs font-bold text-gray-700 transition hover:border-violet-300 hover:bg-violet-50"><i class="fa-solid fa-pen-to-square mr-1 text-violet-600"></i> তথ্য ঠিক করুন</button>
+          <button id="review-confirm-btn" type="button" class="flex-1 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 py-3 text-xs font-extrabold text-white shadow-md shadow-emerald-200 transition hover:from-emerald-700 hover:to-green-700"><i class="fa-solid fa-circle-check mr-1"></i> অর্ডার নিশ্চিত করুন</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Checkout Modal -->
     <div id="checkout-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 hidden p-3 overflow-y-auto">
       <div role="dialog" aria-modal="true" aria-labelledby="checkout-title" class="bg-white rounded-2xl p-4 md:p-6 w-full max-w-xl relative max-h-[90vh] overflow-y-auto my-auto shadow-2xl modal-animate">
@@ -3624,6 +3667,79 @@ nav.fixed.bottom-0 button:hover {
       const closeSuccessBtn = document.getElementById('close-success-btn');
       const submitOrderBtn = document.getElementById('submit-order-btn');
       let isOrderSubmitting = false;
+      let orderReviewConfirmed = false;
+      const orderReviewModal = document.getElementById('order-review-modal');
+      const orderReviewProducts = document.getElementById('order-review-products');
+      const orderReviewCustomer = document.getElementById('order-review-customer');
+      const orderReviewTotal = document.getElementById('order-review-total');
+
+      function renderOrderReview() {
+        const reviewItems = currentCartOrder || [{
+          name: modalTitle.innerText,
+          price: currentUnitPrice,
+          qty: Number(qtyInput.value) || 1,
+          img: modalImg.src,
+          selectedColor: checkoutColor.value,
+          selectedSize: checkoutSize.value
+        }];
+        orderReviewProducts.innerHTML = reviewItems.map(item => {
+          const sourceCard = [...document.querySelectorAll('.product-card')].find(card =>
+            card.dataset.name === item.name || card.dataset.displayName === item.name
+          );
+          const description = sourceCard?.dataset.desc ||
+            (currentQvData?.name === item.name ? currentQvData.desc : '') || 'এই পণ্যের অতিরিক্ত বিবরণ দেওয়া নেই।';
+          const quantity = Number(item.qty) || 1;
+          return `<article class="rounded-xl border border-gray-100 bg-slate-50 p-3">
+            <div class="flex gap-3">
+              <img src="${escapeHtml(item.img || sourceCard?.dataset.img || '')}" alt="${escapeHtml(item.name)}" class="h-16 w-16 shrink-0 rounded-xl border bg-white object-cover">
+              <div class="min-w-0 flex-1">
+                <h4 class="text-xs font-bold text-gray-900">${escapeHtml(item.name)}</h4>
+                <p class="mt-1 text-[11px] text-gray-600">একক মূল্য: ${escapeHtml(item.price)}৳ · পরিমাণ: ${quantity}টি</p>
+                <p class="mt-1 text-xs font-bold text-blue-600">পণ্যের মোট: ${(Number(item.price) || 0) * quantity}৳</p>
+                ${(item.selectedColor || (!currentCartOrder && checkoutColor.value && checkoutColor.value !== 'Random Color')) ? `<p class="mt-1 text-[10px] text-gray-600">রং: ${escapeHtml(item.selectedColor || checkoutColor.value)}</p>` : ''}
+                ${(item.selectedSize || (!currentCartOrder && isSizedHoodieProduct(item.name))) ? `<p class="text-[10px] text-gray-600">সাইজ: ${escapeHtml(item.selectedSize || checkoutSize.value || 'নির্বাচিত নয়')}</p>` : ''}
+              </div>
+            </div>
+            <p class="mt-3 whitespace-pre-line border-t border-gray-200 pt-3 text-[11px] leading-relaxed text-gray-600">${escapeHtml(description)}</p>
+          </article>`;
+        }).join('');
+
+        const customerFields = [
+          ['নাম', document.getElementById('cust-name').value.trim()],
+          ['ফোন', document.getElementById('cust-phone').value.trim()],
+          ['বিভাগ', divisionSelect.value],
+          ['জেলা', districtSelect.value],
+          ['এলাকা / থানা', thanaSelect.value],
+          ['সম্পূর্ণ ঠিকানা', document.getElementById('cust-address').value.trim()],
+          ['মন্তব্য', document.getElementById('cust-comments').value.trim() || 'নেই']
+        ];
+        orderReviewCustomer.innerHTML = customerFields.map(([label, value]) =>
+          `<div class="rounded-lg bg-slate-50 p-2"><dt class="text-[10px] font-semibold text-gray-500">${label}</dt><dd class="mt-0.5 break-words font-bold text-gray-800">${escapeHtml(value)}</dd></div>`
+        ).join('');
+
+        const subtotal = currentCartOrder
+          ? currentCartOrder.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0)
+          : currentUnitPrice * (Number(qtyInput.value) || 1);
+        const shipping = Number(shippingSelect.value) || 0;
+        const paymentMethod = document.querySelector('input[name="Payment Method"]:checked')?.value || 'Cash on delivery';
+        orderReviewTotal.innerHTML = `
+          <div class="flex justify-between"><dt class="text-gray-600">পণ্যের মোট</dt><dd class="font-bold">${subtotal}৳</dd></div>
+          <div class="flex justify-between"><dt class="text-gray-600">ডেলিভারি চার্জ (${escapeHtml(shippingSelect.selectedOptions[0]?.textContent || '')})</dt><dd class="font-bold">${shipping}৳</dd></div>
+          <div class="flex justify-between border-t pt-2 text-sm"><dt class="font-extrabold text-gray-900">সর্বমোট</dt><dd class="font-extrabold text-blue-600">${subtotal + shipping}৳</dd></div>
+          <div class="border-t pt-2"><dt class="text-gray-600">পেমেন্ট পদ্ধতি</dt><dd class="mt-0.5 font-bold text-gray-800">${escapeHtml(paymentMethod)}</dd></div>
+          ${paymentAccounts[paymentMethod] ? `<div><dt class="text-gray-600">প্রেরকের নম্বর / TrxID</dt><dd class="mt-0.5 break-words font-bold text-gray-800">${escapeHtml(custSenderNumberInput.value.trim())} / ${escapeHtml(custTrxidInput.value.trim())}</dd></div>` : ''}`;
+      }
+
+      function closeOrderReview() {
+        orderReviewModal.classList.add('hidden');
+      }
+      document.getElementById('review-back-btn').addEventListener('click', closeOrderReview);
+      document.getElementById('review-edit-btn').addEventListener('click', closeOrderReview);
+      document.getElementById('review-confirm-btn').addEventListener('click', () => {
+        orderReviewConfirmed = true;
+        closeOrderReview();
+        checkoutForm.requestSubmit();
+      });
 
       const paymentRadios = document.querySelectorAll('input[name="Payment Method"]');
       const advancePaymentBox = document.getElementById('advance-payment-box');
@@ -4036,6 +4152,8 @@ nav.fixed.bottom-0 button:hover {
       checkoutForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (isOrderSubmitting || submitOrderBtn.disabled) return;
+        const wasReviewConfirmed = orderReviewConfirmed;
+        orderReviewConfirmed = false;
 
         const name = document.getElementById('cust-name').value.normalize('NFC').trim().replace(/\s+/g, ' ');
         const phone = document.getElementById('cust-phone').value.trim();
@@ -4096,6 +4214,12 @@ nav.fixed.bottom-0 button:hover {
           : isSizedHoodieProduct(modalTitle.innerText) && !HOODIE_SIZE_OPTIONS.includes(checkoutSize.value);
         if (hoodieItemsMissingSize) {
           alert('⚠️ Hoodie-এর জন্য L অথবা XL সাইজ নির্বাচন করুন।');
+          return;
+        }
+
+        if (!wasReviewConfirmed) {
+          renderOrderReview();
+          orderReviewModal.classList.remove('hidden');
           return;
         }
 
@@ -4324,6 +4448,7 @@ nav.fixed.bottom-0 button:hover {
         submitOrderBtn.innerHTML = `<span>Place Order</span>`;
         isOrderSubmitting = false;
         checkoutModal.classList.add('hidden');
+        orderReviewConfirmed = false;
         checkoutForm.reset();
         if (currentCartOrder) {
           saveCart([]);
