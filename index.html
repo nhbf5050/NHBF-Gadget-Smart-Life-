@@ -2569,7 +2569,7 @@ nav.fixed.bottom-0 button:hover {
           .normalize('NFC')
           .toLocaleLowerCase()
           .trim()
-          .replace(/[^\\p{L}\\p{N}]+/gu, '-')
+          .replace(/[^\p{L}\p{N}]+/gu, '-')
           .replace(/^-+|-+$/g, '');
       }
 
@@ -2577,7 +2577,9 @@ nav.fixed.bottom-0 button:hover {
         const url = new URL(window.location.href);
         url.search = '';
         url.hash = '';
-        url.searchParams.set('p', getProductShareId(shareProduct?.name));
+        const canonicalName = shareProduct?.canonicalName || shareProduct?.name || '';
+        url.searchParams.set('p', getProductShareId(canonicalName));
+        url.searchParams.set('sp_name', canonicalName);
         return url.toString();
       }
 
@@ -2602,6 +2604,7 @@ nav.fixed.bottom-0 button:hover {
         if (!card) return;
         shareProduct = {
           name: card.dataset.displayName || card.dataset.name || 'NHBF Gadget Product',
+          canonicalName: card.dataset.name || card.dataset.displayName || '',
           price: card.dataset.price || ''
         };
         document.getElementById('shareModal')?.classList.add('active');
@@ -3654,7 +3657,9 @@ nav.fixed.bottom-0 button:hover {
         const url = new URL(window.location.href);
         url.search = '';
         url.hash = '';
-        url.searchParams.set('p', getProductShareId(currentQvData.canonicalName || currentQvData.name));
+        const canonicalName = currentQvData.canonicalName || currentQvData.name || '';
+        url.searchParams.set('p', getProductShareId(canonicalName));
+        url.searchParams.set('sp_name', canonicalName);
         return url.toString();
       }
 
@@ -5947,10 +5952,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   document.body.style.overflow = 'hidden';
 
   const cards = [...document.querySelectorAll('.product-card')];
-  const sharedCard = cards.find(card => sharedId
-    ? getProductShareId(card.dataset.name) === sharedId
-    : (card.dataset.name || '').trim() === sharedName
-  );
+  const normalizeSharedName = name => String(name || '').normalize('NFC').toLocaleLowerCase().trim();
+  const sharedCard = (sharedName
+    ? cards.find(card => normalizeSharedName(card.dataset.name) === normalizeSharedName(sharedName))
+    : null) || cards.find(card => sharedId && getProductShareId(card.dataset.name) === sharedId);
   let remoteProduct = null;
   if (sharedId && window.__nhbfSupabase) {
     const result = await window.__nhbfSupabase
@@ -5958,10 +5963,13 @@ window.addEventListener('DOMContentLoaded', async () => {
       .select('id, name, price, old_price, description, why_buy, image_url');
     if (!result.error) {
       const publicProducts = result.data || [];
-      remoteProduct = publicProducts.find(item =>
-        (sharedCard?.dataset.supabaseId && String(item.id) === sharedCard.dataset.supabaseId) ||
-        getProductShareId(item.name) === sharedId
-      ) || null;
+      remoteProduct = (sharedCard?.dataset.supabaseId
+        ? publicProducts.find(item => String(item.id) === sharedCard.dataset.supabaseId)
+        : null) || (sharedName
+        ? publicProducts.find(item => normalizeSharedName(item.name) === normalizeSharedName(sharedName))
+        : null) || (!sharedName && !sharedCard
+        ? publicProducts.find(item => getProductShareId(item.name) === sharedId)
+        : null) || null;
     } else {
       console.warn('Shared product could not be refreshed from Supabase:', result.error);
     }
