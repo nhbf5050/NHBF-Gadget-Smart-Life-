@@ -2562,6 +2562,101 @@ nav.fixed.bottom-0 button:hover {
 
     <!-- JavaScript Controls -->
     <script>
+      let shareProduct = null;
+
+      function getProductShareId(name) {
+        return String(name || '')
+          .normalize('NFC')
+          .toLocaleLowerCase()
+          .trim()
+          .replace(/[^\\p{L}\\p{N}]+/gu, '-')
+          .replace(/^-+|-+$/g, '');
+      }
+
+      function getShareProductUrl() {
+        const url = new URL(window.location.href);
+        url.search = '';
+        url.hash = '';
+        url.searchParams.set('p', getProductShareId(shareProduct?.name));
+        return url.toString();
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard?.writeText && window.isSecureContext) {
+          return navigator.clipboard.writeText(text);
+        }
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand('copy');
+        textarea.remove();
+        if (!copied) throw new Error('Copy failed');
+      }
+
+      function openShareModal(button) {
+        const card = button?.closest('.product-card');
+        if (!card) return;
+        shareProduct = {
+          name: card.dataset.displayName || card.dataset.name || 'NHBF Gadget Product',
+          price: card.dataset.price || ''
+        };
+        document.getElementById('shareModal')?.classList.add('active');
+      }
+
+      function closeShareModal() {
+        document.getElementById('shareModal')?.classList.remove('active');
+      }
+
+      async function shareTo(platform) {
+        if (!shareProduct?.name) {
+          closeShareModal();
+          return;
+        }
+        const url = getShareProductUrl();
+        const message = `🔥 ${shareProduct.name}${shareProduct.price ? ` - ${shareProduct.price}৳` : ''}\\n${url}`;
+        const encodedUrl = encodeURIComponent(url);
+        const encodedMessage = encodeURIComponent(message);
+
+        if (platform === 'copy') {
+          try {
+            await copyText(url);
+            closeShareModal();
+            showToast('✅ প্রোডাক্ট লিংক কপি হয়েছে');
+          } catch (error) {
+            showToast('লিংক কপি করা যায়নি');
+          }
+          return;
+        }
+        if (platform === 'whatsapp') {
+          window.open(`https://wa.me/?text=${encodedMessage}`, '_blank', 'noopener,noreferrer');
+          closeShareModal();
+          return;
+        }
+        if (platform === 'facebook') {
+          window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, '_blank', 'noopener,noreferrer');
+          closeShareModal();
+          return;
+        }
+        if (platform === 'messenger') {
+          try {
+            if (navigator.share) {
+              await navigator.share({ title: shareProduct.name, text: message, url });
+            } else {
+              await copyText(url);
+              window.open('https://www.messenger.com/', '_blank', 'noopener,noreferrer');
+              showToast('✅ লিংক কপি হয়েছে—Messenger-এ পেস্ট করুন');
+            }
+          } catch (error) {
+            if (error?.name !== 'AbortError') showToast('শেয়ার করা যায়নি');
+          }
+          closeShareModal();
+        }
+      }
+
       // Supabase public client. Database permissions are enforced by RLS,
       // so this key must never be treated as an admin/service key.
       const SUPABASE_URL = 'https://yrnchkdxqqmofueqbmpr.supabase.co';
