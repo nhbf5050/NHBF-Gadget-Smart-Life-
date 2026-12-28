@@ -2564,14 +2564,39 @@ nav.fixed.bottom-0 button:hover {
     <script>
       let shareProduct = null;
 
+      // Compact, deterministic product ID keeps shared URLs short without losing exact matching.
       function getProductShareId(name) {
-        return String(name || '')
-          .normalize('NFC')
-          .toLocaleLowerCase()
-          .trim()
-          .replace(/[^\p{L}\p{N}]+/gu, '-')
-          .replace(/^-+|-+$/g, '');
+        const text = String(name || '').normalize('NFC').toLocaleLowerCase().trim();
+        let hash = 0xcbf29ce484222325n;
+        const prime = 0x100000001b3n;
+        const mask = 0xffffffffffffffffn;
+        for (let index = 0; index < text.length; index++) {
+          hash ^= BigInt(text.charCodeAt(index));
+          hash = (hash * prime) & mask;
+        }
+        return hash.toString(36);
       }
+
+      // Main banner autoplay and dot navigation.
+      (() => {
+        const track = document.getElementById('main-banner-track');
+        const dots = [...document.querySelectorAll('.banner-dot')];
+        if (!track || dots.length < 2) return;
+        let currentSlide = 0;
+        const showSlide = index => {
+          currentSlide = (index + dots.length) % dots.length;
+          track.style.transform = `translateX(-${currentSlide * 100}%)`;
+          dots.forEach((dot, dotIndex) => {
+            dot.classList.toggle('w-6', dotIndex === currentSlide);
+            dot.classList.toggle('w-2.5', dotIndex !== currentSlide);
+            dot.classList.toggle('opacity-50', dotIndex !== currentSlide);
+            dot.setAttribute('aria-current', dotIndex === currentSlide ? 'true' : 'false');
+          });
+        };
+        dots.forEach((dot, index) => dot.addEventListener('click', () => showSlide(index)));
+        showSlide(0);
+        setInterval(() => showSlide(currentSlide + 1), 4500);
+      })();
 
       function getShareProductUrl() {
         const url = new URL(window.location.href);
@@ -2579,7 +2604,6 @@ nav.fixed.bottom-0 button:hover {
         url.hash = '';
         const canonicalName = shareProduct?.canonicalName || shareProduct?.name || '';
         url.searchParams.set('p', getProductShareId(canonicalName));
-        url.searchParams.set('sp_name', canonicalName);
         return url.toString();
       }
 
@@ -3659,7 +3683,6 @@ nav.fixed.bottom-0 button:hover {
         url.hash = '';
         const canonicalName = currentQvData.canonicalName || currentQvData.name || '';
         url.searchParams.set('p', getProductShareId(canonicalName));
-        url.searchParams.set('sp_name', canonicalName);
         return url.toString();
       }
 
@@ -5967,7 +5990,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         ? publicProducts.find(item => String(item.id) === sharedCard.dataset.supabaseId)
         : null) || (sharedName
         ? publicProducts.find(item => normalizeSharedName(item.name) === normalizeSharedName(sharedName))
-        : null) || (!sharedName && !sharedCard
+        : null) || (!sharedCard
         ? publicProducts.find(item => getProductShareId(item.name) === sharedId)
         : null) || null;
     } else {
